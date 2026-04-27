@@ -1,14 +1,11 @@
-import { getFavorites } from "../../hooks/useFavorites";
+import { Link } from "react-router-dom";
 
 export default function FavoritesBar() {
-  const fav = getFavorites();
-
   return (
-    <div>
-      <h3>Favorites ❤️</h3>
-      {fav.map((i) => (
-        <div key={i.id}>{i.inventory_name}</div>
-      ))}
+    <div style={{ marginBottom: "20px" }}>
+      <Link className="btn" to="/favorites">
+        Go to Favorites ❤️
+      </Link>
     </div>
   );
 }

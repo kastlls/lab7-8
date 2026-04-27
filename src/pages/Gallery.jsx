@@ -1,65 +1,33 @@
 import { useState } from "react";
-import { getInventory } from "../services/inventoryApi";
+import InventoryCard from "../components/gallery/InventoryCard";
+import InventoryQuickView from "../components/gallery/InventoryQuickView";
+import useFavorites from "../hooks/useFavorites";
+import { useInventory } from "../store/InventoryContext"; // Використовуємо контекст!
 
 export default function Gallery() {
-  const items = getInventory();
-  const [selected, setSelected] = useState(null);
+  // Беремо інвентар та стан завантаження глобально з Context API
+  const { items, loading } = useInventory(); 
+  
+  const [selectedItem, setSelectedItem] = useState(null);
+  const { toggleFavorite, isFavorite } = useFavorites();
+
+  if (loading) return <div className="gallery"><div className="skeleton"/><div className="skeleton"/><div className="skeleton"/></div>;
+  if (items.length === 0) return <div className="state">Інвентар порожній. Перейдіть в адмінку, щоб додати товари.</div>;
 
   return (
-    <div>
-      <h2>Gallery</h2>
-
-      <div style={{
-        display: "grid",
-        gridTemplateColumns: "repeat(auto-fill, minmax(180px, 1fr))",
-        gap: 10
-      }}>
-        {items.map((i) => (
-          <div
-            key={i.id}
-            onClick={() => setSelected(i)}
-            style={{
-              border: "1px solid #ddd",
-              padding: 10,
-              cursor: "pointer"
-            }}
-          >
-            {i.photo && (
-              <img src={i.photo} width="100%" />
-            )}
-            <p>{i.inventory_name}</p>
-          </div>
+    <>
+      <div className="gallery">
+        {items.map(item => (
+          <InventoryCard 
+            key={item.id} 
+            item={item} 
+            onOpen={() => setSelectedItem(item)} 
+            onToggleFav={toggleFavorite} 
+            isFav={isFavorite(item.id)} 
+          />
         ))}
       </div>
-
-      {selected && (
-        <div
-          onClick={() => setSelected(null)}
-          style={{
-            position: "fixed",
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            background: "rgba(0,0,0,0.6)",
-            display: "flex",
-            justifyContent: "center",
-            alignItems: "center"
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{ background: "#fff", padding: 20 }}
-          >
-            <h3>{selected.inventory_name}</h3>
-            <p>{selected.description}</p>
-
-            {selected.photo && (
-              <img src={selected.photo} width="300" />
-            )}
-          </div>
-        </div>
-      )}
-    </div>
+      <InventoryQuickView item={selectedItem} onClose={() => setSelectedItem(null)} />
+    </>
   );
 }

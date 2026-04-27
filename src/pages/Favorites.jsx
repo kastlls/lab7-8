@@ -1,36 +1,19 @@
-import { useState, useEffect } from "react";
-
-const KEY = "fav";
+import useFavorites from "../hooks/useFavorites";
+import InventoryCard from "../components/gallery/InventoryCard";
 
 export default function Favorites() {
-  const [items, setItems] = useState([]);
+  const { favorites, toggleFavorite } = useFavorites();
 
-  useEffect(() => {
-    setItems(JSON.parse(localStorage.getItem(KEY)) || []);
-  }, []);
-
-  const remove = (id) => {
-    const updated = items.filter((i) => i.id !== id);
-    setItems(updated);
-    localStorage.setItem(KEY, JSON.stringify(updated));
-  };
+  if (favorites.length === 0) return <div className="state">Немає улюблених товарів ❤️</div>;
 
   return (
     <div>
-      <h2>Favorites</h2>
-
-      {items.length === 0 && <p>No favorites</p>}
-
-      {items.map((i) => (
-        <div key={i.id}>
-          <img src={i.photo} width="100" />
-          <p>{i.inventory_name}</p>
-
-          <button onClick={() => remove(i.id)}>
-            Remove
-          </button>
-        </div>
-      ))}
+      <h2>Улюблені товари</h2>
+      <div className="gallery">
+        {favorites.map(item => (
+          <InventoryCard key={item.id} item={item} onToggleFav={toggleFavorite} isFav={true} />
+        ))}
+      </div>
     </div>
   );
 }

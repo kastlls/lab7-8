@@ -1,30 +1,18 @@
-import { toggleFavorite, isFavorite } from "../../hooks/useFavorites";
-import { useState } from "react";
-import InventoryQuickView from "./InventoryQuickView";
-
-export default function InventoryCard({ item }) {
-  const [open, setOpen] = useState(false);
-
+export default function InventoryCard({ item, onOpen, onToggleFav, isFav }) {
   return (
     <div className="card">
-      <div onClick={() => setOpen(true)}>
-        {item.photo && (
-          <img src={item.photo} width="100%" />
-        )}
-        <h4>{item.inventory_name}</h4>
+      <div className="card-img-container" onClick={onOpen}>
+        {item.photo ? <img src={item.photo} alt={item.inventory_name} /> : <div className="img-placeholder" />}
       </div>
-
-      {/* 🔥 FAVORITES BUTTON */}
-      <button onClick={() => toggleFavorite(item)}>
-        {isFavorite(item.id) ? "❤️" : "🤍"}
-      </button>
-
-      {open && (
-        <InventoryQuickView
-          item={item}
-          onClose={() => setOpen(false)}
-        />
-      )}
+      <div className="card-info">
+        <h3>{item.inventory_name}</h3>
+        <button className={`fav-btn ${isFav ? "active" : ""}`} onClick={(e) => {
+          e.stopPropagation();
+          onToggleFav(item);
+        }}>
+          {isFav ? "❤️" : "🤍"}
+        </button>
+      </div>
     </div>
   );
 }

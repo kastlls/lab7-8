@@ -1,22 +1,12 @@
 export default function InventoryQuickView({ item, onClose }) {
+  if (!item) return null;
   return (
-    <div onClick={onClose} style={{
-      position: "fixed",
-      top: 0,
-      left: 0,
-      right: 0,
-      bottom: 0,
-      background: "rgba(0,0,0,0.6)"
-    }}>
-      <div onClick={(e) => e.stopPropagation()} style={{
-        background: "#fff",
-        padding: 20,
-        margin: "100px auto",
-        width: 300
-      }}>
-        <h3>{item.inventory_name}</h3>
+    <div className="modal-overlay" onClick={onClose}>
+      <div className="modal-box large" onClick={e => e.stopPropagation()}>
+        <button className="close-btn" onClick={onClose}>×</button>
+        <h2>{item.inventory_name}</h2>
+        {item.photo && <img src={item.photo} alt="Preview" className="quick-view-img" />}
         <p>{item.description}</p>
-        {item.photo && <img src={item.photo} width="100%" />}
       </div>
     </div>
   );

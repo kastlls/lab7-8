@@ -1,53 +1,48 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
-export default function InventoryForm({ onSubmit, defaultData }) {
+export default function InventoryForm({ onSubmit }) {
   const [form, setForm] = useState({
     inventory_name: "",
     description: "",
-    photo: "",
+    photo: ""
   });
 
-  useEffect(() => {
-    if (defaultData) setForm(defaultData);
-  }, [defaultData]);
-
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
-
-  const handlePhoto = (e) => {
-    const file = e.target.files[0];
+  const handleFile = (file) => {
     const reader = new FileReader();
-
-    reader.onload = () => {
-      setForm((prev) => ({ ...prev, photo: reader.result }));
-    };
-
+    reader.onload = () =>
+      setForm(prev => ({ ...prev, photo: reader.result }));
     reader.readAsDataURL(file);
   };
 
+  const submit = (e) => {
+    e.preventDefault();
+
+    if (!form.inventory_name.trim()) return alert("Name required");
+
+    onSubmit(form);
+  };
+
   return (
-    <form onSubmit={(e) => onSubmit(e, form)}>
+    <form onSubmit={submit} className="form">
       <input
-        name="inventory_name"
-        value={form.inventory_name}
-        onChange={handleChange}
         placeholder="Name"
+        value={form.inventory_name}
+        onChange={e =>
+          setForm({ ...form, inventory_name: e.target.value })
+        }
         required
       />
 
-      <input
-        name="description"
-        value={form.description}
-        onChange={handleChange}
+      <textarea
         placeholder="Description"
+        onChange={e =>
+          setForm({ ...form, description: e.target.value })
+        }
       />
 
-      <input type="file" onChange={handlePhoto} />
+      <input type="file" onChange={e => handleFile(e.target.files[0])} />
 
-      {form.photo && (
-        <img src={form.photo} width="100" alt="preview" />
-      )}
+      {form.photo && <img src={form.photo} className="preview" />}
 
       <button type="submit">Save</button>
     </form>

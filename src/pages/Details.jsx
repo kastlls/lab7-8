@@ -1,19 +1,25 @@
+import { useEffect, useState } from "react";
+import { getInventoryById } from "../services/inventoryApi";
 import { useParams } from "react-router-dom";
-import { getById } from "../services/inventoryApi";
 
 export default function Details() {
   const { id } = useParams();
-  const item = getById(id);
+  const [item, setItem] = useState(null);
 
-  if (!item) return <p>Not found</p>;
+  useEffect(() => {
+    setItem(getInventoryById(id));
+  }, [id]);
+
+  if (!item) return <p>Loading...</p>;
 
   return (
-    <div>
-      <h2>{item.inventory_name}</h2>
+    <div className="page">
+      <h1>{item.inventory_name}</h1>
+
       <p>{item.description}</p>
 
       {item.photo && (
-        <img src={item.photo} width="300" />
+        <img className="big-image" src={item.photo} />
       )}
     </div>
   );

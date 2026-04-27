@@ -1,30 +1,35 @@
-import { BrowserRouter, Routes, Route, Link } from "react-router-dom";
-
+import { Routes, Route, Link } from "react-router-dom";
+import Gallery from "./pages/Gallery";
+import Favorites from "./pages/Favorites";
 import Admin from "./pages/Admin";
 import Create from "./pages/Create";
 import Edit from "./pages/Edit";
-import Details from "./pages/Details";
-import Gallery from "./pages/Gallery";
-import Favorites from "./pages/Favorites";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <nav style={{ padding: 15, display: "flex", gap: 15 }}>
-        <Link to="/">Gallery</Link>
-        <Link to="/admin">Admin</Link>
-        <Link to="/favorites">Favorites</Link>
-        <Link to="/create">Create</Link>
+    <div>
+      <nav className="navbar">
+        <div className="nav-links">
+          <Link to="/">📦 Галерея (Лаб 8)</Link>
+          <Link to="/favorites">❤️ Улюблені</Link>
+        </div>
+        <div className="nav-links">
+          <Link to="/admin" className="admin-link">⚙️ Адмін-панель (Лаб 7)</Link>
+        </div>
       </nav>
 
-      <Routes>
-        <Route path="/" element={<Gallery />} />
-        <Route path="/admin" element={<Admin />} />
-        <Route path="/create" element={<Create />} />
-        <Route path="/edit/:id" element={<Edit />} />
-        <Route path="/details/:id" element={<Details />} />
-        <Route path="/favorites" element={<Favorites />} />
-      </Routes>
-    </BrowserRouter>
+      <div className="page">
+        <Routes>
+          {/* User Routes */}
+          <Route path="/" element={<Gallery />} />
+          <Route path="/favorites" element={<Favorites />} />
+
+          {/* Admin Routes */}
+          <Route path="/admin" element={<Admin />} />
+          <Route path="/admin/create" element={<Create />} />
+          <Route path="/admin/edit/:id" element={<Edit />} />
+        </Routes>
+      </div>
+    </div>
   );
 }

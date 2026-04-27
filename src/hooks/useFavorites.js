@@ -1,19 +1,24 @@
-const KEY = "favorites";
+import { useState, useEffect } from "react";
 
-export const getFavorites = () =>
-  JSON.parse(localStorage.getItem(KEY)) || [];
+export default function useFavorites() {
+  const [favorites, setFavorites] = useState(() => {
+    return JSON.parse(localStorage.getItem("favorites") || "[]");
+  });
 
-export const toggleFavorite = (item) => {
-  const fav = getFavorites();
+  useEffect(() => {
+    localStorage.setItem("favorites", JSON.stringify(favorites));
+  }, [favorites]);
 
-  const exists = fav.find((i) => i.id === item.id);
+  const toggleFavorite = (item) => {
+    setFavorites(prev => {
+      if (prev.find(fav => fav.id === item.id)) {
+        return prev.filter(fav => fav.id !== item.id);
+      }
+      return [...prev, item];
+    });
+  };
 
-  const updated = exists
-    ? fav.filter((i) => i.id !== item.id)
-    : [...fav, item];
+  const isFavorite = (id) => favorites.some(fav => fav.id === id);
 
-  localStorage.setItem(KEY, JSON.stringify(updated));
-};
-
-export const isFavorite = (id) =>
-  getFavorites().some((i) => i.id === id);
+  return { favorites, toggleFavorite, isFavorite };
+}
